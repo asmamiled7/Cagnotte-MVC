@@ -1,0 +1,115 @@
+
+@model List<global::Cagnotte.Models.DemandePrioritaire>
+@{
+    ViewData["Title"] = "Demandes prioritaires";
+    int cagnotteId = (int)ViewBag.CagnotteId;
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Demandes prioritaires</h2>
+            <p class="text-muted">
+                Consultez les demandes des membres et participez aux votes.
+            </p>
+        </div>
+
+        <a asp-controller="DemandePrioritaire"
+           asp-action="Creer"
+           asp-route-cagnotteId="@cagnotteId"
+           class="btn btn-primary">
+            Nouvelle demande
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            Aucune demande prioritaire n'a encore été soumise.
+        </div>
+    }
+    else
+    {
+        @foreach (var demande in Model)
+        {
+            int votesFavorables = demande.Votes.Count(v => v.EstAccepte);
+            int votesDefavorables = demande.Votes.Count(v => !v.EstAccepte);
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <h5>Demande #@demande.Id</h5>
+
+                        @if (demande.EstApprouvee)
+                        {
+                            <span class="badge bg-success">
+                                Approuvée
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">
+                                En attente
+                            </span>
+                        }
+
+                    </div>
+
+                    <p class="mt-3">
+                        @demande.Description
+                    </p>
+
+                    <p class="text-muted">
+                        Soumise le :
+                        @demande.DateSoumission.ToString("dd/MM/yyyy HH:mm")
+                    </p>
+
+                    <div class="d-flex gap-4 mb-3">
+                        <span class="text-success">
+                            <strong>Favorables :</strong>
+                            @votesFavorables
+                        </span>
+
+                        <span class="text-danger">
+                            <strong>Défavorables :</strong>
+                            @votesDefavorables
+                        </span>
+                    </div>
+
+                    <a asp-controller="DemandePrioritaire"
+                       asp-action="Details"
+                       asp-route-id="@demande.Id"
+                       class="btn btn-outline-primary btn-sm">
+                        Consulter et voter
+                    </a>
+
+                </div>
+            </div>
+        }
+    }
+
+    <a asp-controller="Cagnotte"
+       asp-action="Details"
+       asp-route-id="@cagnotteId"
+       class="btn btn-secondary mt-3">
+        Retour à la cagnotte
+    </a>
+
+</div>

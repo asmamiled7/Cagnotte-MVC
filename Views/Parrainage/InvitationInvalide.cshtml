@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Invitation invalide";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger text-center">
+        <h3>Invitation invalide</h3>
+        <p>@TempData["Error"]</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+            Retour à l'accueil
+        </a>
+    </div>
+</div>

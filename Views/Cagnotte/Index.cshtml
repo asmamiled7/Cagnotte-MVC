@@ -1,0 +1,64 @@
+ @model List<global::Cagnotte.Models.Cagnotte>
+
+@{
+    ViewData["Title"] = "Mes cagnottes";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Mes cagnottes</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            + Créer une cagnotte
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            Vous n'avez pas encore de cagnotte.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var cagnotte in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@cagnotte.Nom</h5>
+
+                            <p>
+                                <strong>Montant mensuel :</strong>
+                                @cagnotte.MontantMensuel.ToString("N2") DT
+                            </p>
+
+                            <p>
+                                <strong>Montant total :</strong>
+                                @cagnotte.MontantTotal.ToString("N2") DT
+                            </p>
+
+                            <p>
+                                <strong>Date limite :</strong>
+                                @cagnotte.DateLimite.ToString("dd/MM/yyyy")
+                            </p>
+
+                            <a asp-action="Details"
+                               asp-route-id="@cagnotte.Id"
+                               class="btn btn-outline-primary">
+                                Voir les détails
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

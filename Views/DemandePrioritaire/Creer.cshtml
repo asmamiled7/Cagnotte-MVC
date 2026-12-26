@@ -1,0 +1,110 @@
+
+@model global::Cagnotte.ViewModels.DemandePrioritaire.CreerDemandePrioritaireViewModel
+
+@{
+    ViewData["Title"] = "Nouvelle demande prioritaire";
+    int cagnotteId = (int)ViewBag.CagnotteId;
+}
+
+<div class="container mt-5">
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h2>Soumettre une demande prioritaire</h2>
+
+            <p class="text-muted">
+                Expliquez pourquoi vous souhaitez recevoir la distribution
+                avant les autres membres.
+            </p>
+
+            <hr />
+
+            <form asp-controller="DemandePrioritaire"
+                  asp-action="Creer"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="cagnotteId"
+                       value="@cagnotteId" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+
+                    <label asp-for="Description"
+                           class="form-label">
+                        Description de votre demande
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="6"
+                              maxlength="2000"
+                              placeholder="Expliquez votre situation et les raisons de votre demande..."
+                              required></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted">
+                        Votre demande sera soumise au vote des membres actifs.
+                        Elle devra obtenir au moins 70 % de votes favorables
+                        pour être acceptée.
+                    </small>
+
+                </div>
+
+                <!-- Fichier joint -->
+                <div class="mb-4">
+
+                    <label asp-for="Fichier"
+                           class="form-label">
+                        Pièce justificative (facultative)
+                    </label>
+
+                    <input asp-for="Fichier"
+                           type="file"
+                           class="form-control"
+                           accept=".pdf,.jpg,.jpeg,.png,.docx" />
+
+                    <span asp-validation-for="Fichier"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted">
+                        Formats acceptés : PDF, JPG, JPEG, PNG et DOCX.
+                        Taille maximale : 10 Mo.
+                    </small>
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Soumettre la demande
+                    </button>
+
+                    <a asp-controller="DemandePrioritaire"
+                       asp-action="Index"
+                       asp-route-cagnotteId="@cagnotteId"
+                       class="btn btn-secondary">
+                        Annuler
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

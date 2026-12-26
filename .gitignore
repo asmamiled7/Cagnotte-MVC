@@ -1,0 +1,20 @@
+# Compilation
+bin/
+obj/
+
+# Configuration locale
+appsettings.Development.json
+
+# Visual Studio et VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# Système
+.DS_Store
+Thumbs.db

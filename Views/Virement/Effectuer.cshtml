@@ -1,0 +1,107 @@
+
+@model global::Cagnotte.ViewModels.Virement.ConfirmerVirementViewModel
+
+@{
+    ViewData["Title"] = "Confirmer le virement";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="mb-0">Effectuer un virement</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-info">
+                        <strong>Simulation de paiement</strong>
+                        <p class="mb-0">
+                            Cette opération est une simulation.
+                            
+                        </p>
+                    </div>
+
+                    <form asp-controller="Virement"
+                          asp-action="Confirmer"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="CagnotteId" />
+
+                        <input type="hidden" asp-for="NumeroCycle" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Montant à payer</label>
+                            <div class="form-control bg-light">
+                                @Model.Montant.ToString("N3") DT
+                            </div>
+                            <input type="hidden" asp-for="Montant" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">RIB de l'émetteur</label>
+                            <input asp-for="RIBEmetteur"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">RIB du destinataire</label>
+                            <input asp-for="RIBDestinataire"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Cycle concerné</label>
+                            <div class="form-control bg-light">
+                                Cycle @Model.NumeroCycle
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="ConfirmePaiement"
+                                   class="form-check-input" />
+
+                            <label asp-for="ConfirmePaiement"
+                                   class="form-check-label">
+                                Je confirme avoir effectué ce paiement.
+                            </label>
+
+                            <span asp-validation-for="ConfirmePaiement"
+                                  class="text-danger d-block">
+                            </span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="Cagnotte"
+                               asp-action="Details"
+                               asp-route-id="@Model.CagnotteId"
+                               class="btn btn-outline-secondary">
+                                Annuler
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                Confirmer le paiement
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

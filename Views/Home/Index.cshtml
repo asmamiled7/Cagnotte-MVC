@@ -1,0 +1,83 @@
+﻿
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<section class="hero-section">
+    <div class="hero-content">
+        <h1>
+            Participez à des Cagnottes
+            <br />
+            Mensuelles Simplifiées
+        </h1>
+
+        <p>
+            Rejoignez, contribuez et bénéficiez d'une cagnotte chaque mois.
+            Gérez tout en ligne, facilement et en toute sécurité !
+        </p>
+
+        <a asp-controller="Cagnotte"
+           asp-action="Create"
+           class="btn hero-button">
+            Lancer une Cagnotte
+        </a>
+    </div>
+</section>
+
+<section class="advantages-section">
+    <div class="container-fluid px-4 px-lg-5">
+
+        <h2>Pourquoi Choisir Notre Plateforme ?</h2>
+
+        <div class="row g-4 mt-4">
+
+            <div class="col-md-4">
+                <div class="advantage-card">
+                    <div class="advantage-icon">🌐</div>
+                    <h3>Gestion en ligne</h3>
+                    <p>
+                        Gérez vos cagnottes et vos participants
+                        facilement depuis une seule plateforme.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="advantage-card">
+                    <div class="advantage-icon">🔄</div>
+                    <h3>Organisation simplifiée</h3>
+                    <p>
+                        Suivez les contributions et les distributions
+                        de votre cagnotte en toute simplicité.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="advantage-card">
+                    <div class="advantage-icon">💳</div>
+                    <h3>Transparence</h3>
+                    <p>
+                        Consultez les virements, les participants
+                        et l'historique de vos opérations.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <h2>Prêt à commencer votre cagnotte ?</h2>
+    <p>
+        Créez votre cagnotte et commencez à participer
+        à une nouvelle expérience collective.
+    </p>
+
+    <a asp-controller="Cagnotte"
+       asp-action="Create"
+       class="btn cta-button">
+        Créer ma cagnotte
+    </a>
+</section>

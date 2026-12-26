@@ -1,0 +1,373 @@
+
+@model global::Cagnotte.Models.DemandePrioritaire
+
+@using System.Security.Claims
+@using Cagnotte.Models.MongoDB
+
+@{
+    ViewData["Title"] = "Détails de la demande";
+
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    bool estConnecte = int.TryParse(userId, out int utilisateurId);
+
+    bool aDejaVote = estConnecte &&
+        Model.Votes.Any(v => v.UtilisateurId == utilisateurId);
+
+    int votesFavorables = Model.Votes.Count(v => v.EstAccepte);
+    int votesDefavorables = Model.Votes.Count(v => !v.EstAccepte);
+    int totalVotes = Model.Votes.Count;
+
+    var fichiers = ViewBag.Fichiers as List<FichierJointDocument>
+        ?? new List<FichierJointDocument>();
+}
+
+<div class="container mt-5">
+
+    <!-- Informations de la demande -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h3>Demande prioritaire #@Model.Id</h3>
+
+                @if (Model.EstApprouvee)
+                {
+                    <span class="badge bg-success fs-6">
+                        Approuvée
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark fs-6">
+                        En attente
+                    </span>
+                }
+
+            </div>
+
+            <hr />
+
+            <p>
+                <strong>Identifiant du demandeur :</strong>
+                @Model.UtilisateurId
+            </p>
+
+            <p>
+                <strong>Date de soumission :</strong>
+                @Model.DateSoumission.ToString("dd/MM/yyyy HH:mm")
+            </p>
+
+            <h5 class="mt-4">Description</h5>
+
+            <div class="border rounded p-3 bg-light">
+                @Model.Description
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Pièces justificatives -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Pièces justificatives</h4>
+
+            <p class="text-muted">
+                Documents fournis par le demandeur pour justifier sa situation.
+            </p>
+
+            <hr />
+
+            @if (fichiers.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-striped align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Nom du fichier</th>
+                                <th>Type</th>
+                                <th>Date d'ajout</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var fichier in fichiers)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <i class="bi bi-file-earmark-text"></i>
+                                        @fichier.NomFichier
+                                    </td>
+
+                                    <td>
+                                        @fichier.TypeMime
+                                    </td>
+
+                                    <td>
+                                        @fichier.DateAjout.ToLocalTime()
+                                            .ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="DemandePrioritaire"
+                                           asp-action="TelechargerFichier"
+                                           asp-route-id="@fichier.Id"
+                                           class="btn btn-primary btn-sm">
+
+                                            <i class="bi bi-download"></i>
+                                            Télécharger
+
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    Aucun fichier justificatif n'a été ajouté à cette demande.
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Résultats des votes -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Résultats des votes</h4>
+
+            <hr />
+
+            <div class="row text-center">
+
+                <div class="col-md-4 mb-3">
+                    <h3 class="text-success">
+                        @votesFavorables
+                    </h3>
+                    <p>Votes favorables</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h3 class="text-danger">
+                        @votesDefavorables
+                    </h3>
+                    <p>Votes défavorables</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h3>
+                        @totalVotes
+                    </h3>
+                    <p>Total des votes</p>
+                </div>
+
+            </div>
+
+            @if (Model.EstApprouvee)
+            {
+                <div class="alert alert-success">
+                    Cette demande a atteint le seuil de 70 % de votes favorables.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    La demande doit obtenir au moins 70 % de votes favorables
+                    parmi les membres actifs de la cagnotte.
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Actions de vote -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Participer au vote</h4>
+
+            <hr />
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            @if (Model.EstApprouvee)
+            {
+                <div class="alert alert-success">
+                    Le vote est clôturé : cette demande est approuvée.
+                </div>
+            }
+            else if (aDejaVote)
+            {
+                <div class="alert alert-info">
+                    Vous avez déjà voté pour cette demande.
+                </div>
+            }
+            else
+            {
+                <p>
+                    Après avoir examiné la demande et ses justificatifs,
+                    vous pouvez exprimer votre avis.
+                </p>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <form asp-controller="DemandePrioritaire"
+                          asp-action="Voter"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="demandeId"
+                               value="@Model.Id" />
+
+                        <input type="hidden"
+                               name="estAccepte"
+                               value="true" />
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-hand-thumbs-up"></i>
+                            Accepter
+
+                        </button>
+
+                    </form>
+
+                    <form asp-controller="DemandePrioritaire"
+                          asp-action="Voter"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="demandeId"
+                               value="@Model.Id" />
+
+                        <input type="hidden"
+                               name="estAccepte"
+                               value="false" />
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-hand-thumbs-down"></i>
+                            Refuser
+
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Liste des votes -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Détail des votes</h4>
+
+            <hr />
+
+            @if (Model.Votes.Any())
+            {
+                <table class="table table-striped">
+
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Vote</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var vote in Model.Votes.OrderBy(v => v.DateVote))
+                        {
+                            <tr>
+
+                                <td>
+                                    Utilisateur #@vote.UtilisateurId
+                                </td>
+
+                                <td>
+                                    @if (vote.EstAccepte)
+                                    {
+                                        <span class="badge bg-success">
+                                            Favorable
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Défavorable
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @vote.DateVote.ToLocalTime()
+                                        .ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Aucun vote n'a encore été enregistré.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- Retour -->
+    <a asp-controller="DemandePrioritaire"
+       asp-action="Index"
+       asp-route-cagnotteId="@Model.CagnotteId"
+       class="btn btn-secondary mb-4">
+
+        Retour aux demandes
+
+    </a>
+
+</div>

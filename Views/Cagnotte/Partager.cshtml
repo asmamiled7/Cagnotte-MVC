@@ -1,0 +1,186 @@
+
+@model global::Cagnotte.Models.Cagnotte
+
+@{
+    ViewData["Title"] = "Partager votre cagnotte";
+    var lienInvitation = TempData["LienInvitation"] as string;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow-sm p-4 text-center">
+
+                <h3 class="mb-3">Votre cagnotte a bien été créée 🎉</h3>
+
+                <p class="text-muted">
+                    Partagez votre cagnotte par e-mail
+                    ou sur les réseaux sociaux.
+                </p>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["Error"]
+                    </div>
+                }
+
+                <hr />
+
+                <h5>@Model.Nom</h5>
+
+                <!-- Un seul formulaire et un seul champ e-mail -->
+                <form method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="CagnotteId"
+                           value="@Model.Id" />
+
+                    <div class="mb-3 text-start">
+                        <label class="form-label">
+                            Adresse e-mail du filleul
+                            
+                        </label>
+
+                        <input type="email"
+                               id="EmailInvite"
+                               name="EmailInvite"
+                               class="form-control"
+                               placeholder="Entrez l'adresse e-mail"
+                               maxlength="150" />
+                    </div>
+
+                    <!-- Générer un lien public -->
+                    <button type="submit"
+                            formaction="@Url.Action("GenererLienInvitation", "Cagnotte")"
+                            formnovalidate
+                            class="btn btn-outline-primary w-100 mb-3">
+
+                        <i class="bi bi-link-45deg"></i>
+                        Générer le lien de partage
+                    </button>
+
+                    <!-- Envoyer une invitation par e-mail -->
+                    <button type="submit"
+                            formaction="@Url.Action("EnvoyerInvitation", "Cagnotte")"
+                            onclick="return verifierEmail();"
+                            class="btn btn-primary w-100">
+
+                        <i class="bi bi-envelope"></i>
+                        Envoyer l'invitation par e-mail
+                    </button>
+
+                </form>
+
+                <!-- Affichage du lien généré -->
+                @if (!string.IsNullOrEmpty(lienInvitation))
+                {
+                    <hr />
+
+                    <div class="alert alert-light border">
+
+                        <label class="form-label">
+                            Votre lien de partage :
+                        </label>
+
+                        <div class="input-group mb-3">
+                            <input type="text"
+                                   id="lienInvitation"
+                                   class="form-control"
+                                   value="@lienInvitation"
+                                   readonly />
+
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onclick="copierLienInvitation()">
+
+                                <i class="bi bi-clipboard"></i>
+                                Copier
+                            </button>
+                        </div>
+
+                        <p class="text-muted small">
+                            Ce lien est public, valable pendant 7 jours
+                            et utilisable une seule fois.
+                            Toute personne possédant ce lien peut rejoindre
+                            la cagnotte avec son compte.
+                        </p>
+
+                        <div class="d-grid gap-2">
+
+                            <a class="btn btn-outline-success"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               href="@("https://wa.me/?text=" + Uri.EscapeDataString("Rejoins ma cagnotte : " + lienInvitation))">
+
+                                <i class="bi bi-whatsapp"></i>
+                                WhatsApp
+                            </a>
+
+                            <a class="btn btn-outline-dark"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               href="@("https://twitter.com/intent/tweet?text=" + Uri.EscapeDataString("Invitation à rejoindre ma cagnotte : " + lienInvitation))">
+
+                                <i class="bi bi-twitter-x"></i>
+                                Twitter / X
+                            </a>
+
+                        </div>
+                    </div>
+                }
+
+                <hr />
+
+                <a asp-controller="Cagnotte"
+                   asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-secondary w-100">
+
+                    Accéder à ma cagnotte
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function verifierEmail() {
+        const email = document.getElementById("EmailInvite").value.trim();
+
+        if (email === "") {
+            alert("Veuillez saisir l'adresse e-mail du filleul.");
+            return false;
+        }
+
+        return true;
+    }
+
+    function copierLienInvitation() {
+        const champ = document.getElementById("lienInvitation");
+
+        if (!champ) return;
+
+        navigator.clipboard.writeText(champ.value)
+            .then(() => {
+                alert("Lien d'invitation copié avec succès !");
+            })
+            .catch(() => {
+                champ.select();
+                document.execCommand("copy");
+                alert("Lien d'invitation copié !");
+            });
+    }
+</script>

@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Accepter une invitation";
+}
+
+<div class="container mt-5">
+    <div class="card shadow p-4 mx-auto" style="max-width: 550px;">
+
+        <h2 class="text-center mb-4">Invitation à une cagnotte</h2>
+
+        <p>
+            <strong>@ViewBag.NomParrain</strong>
+            vous invite à rejoindre la cagnotte :
+        </p>
+
+        <h4 class="text-center">@ViewBag.NomCagnotte</h4>
+
+        <p>
+            Invitation destinée à :
+            <strong>@ViewBag.EmailInvite</strong>
+        </p>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Parrainage"
+                  asp-action="ConfirmerInvitation"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="Token" value="@ViewBag.Token" />
+
+                <button type="submit" class="btn btn-success w-100">
+                    Accepter l'invitation
+                </button>
+            </form>
+        }
+        else
+{
+    var returnUrl = Url.Action(
+        "AccepterInvitation",
+        "Parrainage",
+        new { token = ViewBag.Token }
+    );
+
+    <div class="alert alert-info">
+        Vous devez vous connecter ou créer un compte
+        avec l'adresse e-mail invitée.
+    </div>
+
+    <a asp-controller="Account"
+       asp-action="Connexion"
+       asp-route-returnUrl="@returnUrl"
+       class="btn btn-primary w-100 mb-2">
+        Se connecter
+    </a>
+
+    <a asp-controller="Account"
+       asp-action="Inscription"
+       asp-route-returnUrl="@returnUrl"
+       class="btn btn-outline-success w-100">
+        Créer un compte
+    </a>
+}
+
+    </div>
+</div>

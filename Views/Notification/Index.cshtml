@@ -1,0 +1,158 @@
+
+@model List<global::Cagnotte.Models.MongoDB.NotificationDocument>
+@{
+    ViewData["Title"] = "Mes notifications";
+    long nombreNonLues = ViewBag.NombreNonLues == null
+    ? 0L
+    : (long)ViewBag.NombreNonLues;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Mes notifications</h2>
+            <p class="text-muted">
+                Consultez les dernières actualités de vos cagnottes.
+            </p>
+        </div>
+
+        <span class="badge bg-primary fs-6">
+            @nombreNonLues non lue(s)
+        </span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <h5>Aucune notification</h5>
+            <p>Vous n'avez pas encore reçu de notification.</p>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-end gap-2 mb-3">
+
+            @if (nombreNonLues > 0)
+            {
+                <form asp-action="MarquerToutesCommeLues"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit"
+                            class="btn btn-outline-primary">
+                        Tout marquer comme lu
+                    </button>
+                </form>
+            }
+
+            <form asp-action="SupprimerPlusieurs"
+                  method="post"
+                  id="formSuppression">
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="btn btn-outline-danger"
+                        onclick="return confirm('Supprimer les notifications sélectionnées ?')">
+                    Supprimer la sélection
+                </button>
+            </form>
+        </div>
+
+        <div class="list-group">
+
+            @foreach (var notification in Model)
+            {
+                <div class="list-group-item mb-2
+                    @(notification.EstLue ? "" : "border-primary bg-light")">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div class="d-flex gap-3">
+
+                            <input type="checkbox"
+                                   class="form-check-input mt-2"
+                                   name="ids"
+                                   value="@notification.Id"
+                                   form="formSuppression" />
+
+                            <div>
+                                <h5>
+                                    @notification.Type
+
+                                    @if (!notification.EstLue)
+                                    {
+                                        <span class="badge bg-primary">
+                                            Nouveau
+                                        </span>
+                                    }
+                                </h5>
+
+                                <p class="mb-1">
+                                    @notification.Message
+                                </p>
+
+                                <small class="text-muted">
+                                    Cagnotte n° @notification.CagnotteId
+                                    |
+                                    @notification.DateCreation.ToLocalTime()
+                                        .ToString("dd/MM/yyyy à HH:mm")
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            @if (!notification.EstLue)
+                            {
+                                <form asp-action="MarquerCommeLue"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@notification.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-success">
+                                        Marquer comme lue
+                                    </button>
+                                </form>
+                            }
+
+                            <form asp-action="Supprimer"
+                                  method="post">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@notification.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Supprimer
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+</div>
